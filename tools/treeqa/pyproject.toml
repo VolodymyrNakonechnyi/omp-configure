@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "treeqa"
+version = "0.1.0"
+description = "Language-independent AST analysis for code review agents: metrics, rules, HTTP routes and structural diff"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["tree-sitter>=0.25", "tree-sitter-language-pack>=1.0", "PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "lizard>=1.17"]
+
+[project.scripts]
+treeqa = "treeqa.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+treeqa = ["rules/*.yml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

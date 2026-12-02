@@ -1,0 +1,131 @@
+- id: security/sql-string-building
+  severity: high
+  cwe: CWE-89
+  message: '{method}() gets SQL built from a run-time string'
+  fix: pass values as query parameters or use the query builder
+  where:
+    text:
+      method: '^(execute|executemany|executescript|raw|exec_driver_sql|Query|QueryRow|Exec|QueryContext|ExecContext|QueryRowContext|Raw|FromSqlRaw|ExecuteSqlRaw|ExecuteSqlRawAsync|SqlQueryRaw|SqlCommand|NpgsqlCommand|MySqlCommand|SqliteCommand|QueryAsync|ExecuteAsync|QueryFirstOrDefault|QueryFirstOrDefaultAsync|executeQuery|executeUpdate|prepareStatement|createQuery|createNativeQuery|queryForObject|queryForList|query|\$queryRawUnsafe|\$executeRawUnsafe|unsafe)$'
+      report: '["''`]|Sprintf|format'
+      pkg: '^fmt$'
+      fmt: '^(Sprintf|format|formatted)$'
+  queries:
+    python: |
+      (call function: (attribute attribute: (identifier) @method)
+            arguments: (argument_list . [(string (interpolation)) (binary_operator) (call function: (attribute attribute: (identifier) @fmt))] @report))
+    go: |
+      (call_expression function: (selector_expression field: (field_identifier) @method)
+                       arguments: (argument_list [(binary_expression) (call_expression function: (selector_expression operand: (identifier) @pkg field: (field_identifier) @fmt))] @report))
+    csharp: |
+      (invocation_expression function: (member_access_expression name: (identifier) @method)
+                             arguments: (argument_list . (argument [(interpolated_string_expression) (binary_expression)] @report)))
+      (object_creation_expression type: (identifier) @method
+                                  arguments: (argument_list . (argument [(interpolated_string_expression) (binary_expression)] @report)))
+    java: |
+      (method_invocation name: (identifier) @method
+                         arguments: (argument_list . [(binary_expression) (method_invocation name: (identifier) @fmt)] @report))
+    typescript: &js_sql |
+      (call_expression function: [(member_expression property: (property_identifier) @method) (identifier) @method]
+                       arguments: (arguments . [(template_string (template_substitution)) (binary_expression)] @report))
+    tsx: *js_sql
+    javascript: *js_sql
+
+- id: security/code-eval
+  severity: high
+  cwe: CWE-95
+  message: '{fn}() runs code built at run time'
+  fix: parse the data instead of evaluating it
+  where:
+    text:
+      fn: '^(eval|exec|Function)$'
+  queries:
+    python: |
+      (call function: (identifier) @fn) @report
+    typescript: &js_eval |
+      (call_expression function: (identifier) @fn) @report
+      (new_expression constructor: (identifier) @fn) @report
+    tsx: *js_eval
+    javascript: *js_eval
+
+- id: security/command-injection
+  severity: high
+  cwe: CWE-78
+  message: '{fn}() runs a shell command built from a string'
+  fix: pass the program and its arguments as a list, without a shell
+  where:
+    text:
+      mod: '^(subprocess|os)$'
+      fn: '^(run|call|Popen|check_output|check_call|system|popen|Command|exec|execSync|Start)$'
+      kw: '^shell$'
+      shell: '^"(sh|bash|/bin/sh|/bin/bash|cmd|cmd.exe)"$'
+      flag: '^"(-c|/c|/C)"$'
+      rt: '^getRuntime$'
+      cls: '^Process$'
+      proc: '^(child_process|childProcess|cp|shell)$'
+      arg: '["''`]'
+  queries:
+    python: |
+      (call function: (attribute object: (identifier) @mod attribute: (identifier) @fn)
+            arguments: (argument_list (keyword_argument name: (identifier) @kw value: (true)))) @report
+      (call function: (attribute object: (identifier) @mod attribute: (identifier) @fn)
+            arguments: (argument_list . [(string (interpolation)) (binary_operator) (identifier)])) @report
+    go: |
+      (call_expression function: (selector_expression field: (field_identifier) @fn)
+                       arguments: (argument_list . (interpreted_string_literal) @shell . (interpreted_string_literal) @flag)) @report
+    java: |
+      (method_invocation object: (method_invocation name: (identifier) @rt) name: (identifier) @fn
+                         arguments: (argument_list . (binary_expression))) @report
+    csharp: |
+      (invocation_expression function: (member_access_expression expression: (identifier) @cls name: (identifier) @fn)
+                             arguments: (argument_list . (argument [(interpolated_string_expression) (binary_expression)]))) @report
+    typescript: &js_cmd |
+      (call_expression function: [(member_expression object: (identifier) @proc property: (property_identifier) @fn) (identifier) @fn]
+                       arguments: (arguments . [(template_string (template_substitution)) (binary_expression)] @arg)) @report
+    tsx: *js_cmd
+    javascript: *js_cmd
+
+- id: security/hardcoded-secret
+  severity: high
+  cwe: CWE-798
+  message: '{name} holds a literal secret'
+  fix: read the value from configuration or a secret store
+  where:
+    text:
+      name: '(?i)(password|passwd|secret|api_?key|access_?key|private_?key|auth_?token|client_?secret)$'
+      value: '^.?["''`][^"''`\s]{10,}["''`]$'
+    not_text:
+      value: '(?i)(example|changeme|change_me|your|xxx|placeholder|dummy|sample|test|redacted|\$\{|<|\*\*\*)'
+  queries:
+    python: |
+      (assignment left: (identifier) @name right: (string) @value) @report
+    typescript: &js_secret |
+      (variable_declarator name: (identifier) @name value: (string) @value) @report
+      (pair key: (property_identifier) @name value: (string) @value) @report
+    tsx: *js_secret
+    javascript: *js_secret
+    go: |
+      (short_var_declaration left: (expression_list (identifier) @name) right: (expression_list (interpreted_string_literal) @value)) @report
+      (const_spec name: (identifier) @name value: (expression_list (interpreted_string_literal) @value)) @report
+    csharp: |
+      (variable_declarator name: (identifier) @name (string_literal) @value) @report
+    java: |
+      (variable_declarator name: (identifier) @name value: (string_literal) @value) @report
+
+- id: reliability/empty-catch
+  severity: low
+  cwe: CWE-390
+  message: an exception is caught and silently dropped
+  fix: handle, log or rethrow the error
+  where:
+    empty: [block]
+  queries:
+    python: |
+      (except_clause (block . (pass_statement) .) @block) @report
+    typescript: &js_catch |
+      (catch_clause body: (statement_block) @block) @report
+    tsx: *js_catch
+    javascript: *js_catch
+    csharp: |
+      (catch_clause body: (block) @block) @report
+    java: |
+      (catch_clause body: (block) @block) @report

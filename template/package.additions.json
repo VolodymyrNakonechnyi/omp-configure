@@ -1,0 +1,21 @@
+{
+  "scripts": {
+    "ai:lint": "node scripts/ai/ai.mjs lint",
+    "ai:catalog": "node scripts/ai/ai.mjs catalog",
+    "ai:fix": "node scripts/ai/ai.mjs lint && node scripts/ai/ai.mjs catalog && node scripts/ai/ai.mjs claude",
+    "ai:check": "node scripts/ai/ai.mjs check",
+    "ai:pack": "node scripts/ai/ai.mjs pack",
+    "ai:claude": "node scripts/ai/ai.mjs claude",
+    "ai:status": "node scripts/ai/status.mjs",
+    "quality": "scripts/quality/analyze.sh",
+    "review": "node scripts/review/review.mjs",
+    "ast": "node tools/astqa/src/cli.ts",
+    "ast:test": "pnpm --filter ./tools/astqa test",
+    "treeqa": "bash scripts/treeqa.sh",
+    "treeqa:test": "bash scripts/treeqa.sh languages >/dev/null && tools/treeqa/.venv/bin/python -m pytest -q tools/treeqa/tests"
+  },
+  "devDependencies": {
+    "yaml": "2.9.1",
+    "@fission-ai/openspec": "1.12.0"
+  }
+}

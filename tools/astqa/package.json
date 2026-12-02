@@ -1,0 +1,25 @@
+{
+  "name": "@omp/astqa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AST analyzer for TypeScript projects: parses TypeScript into ESTree with typescript-estree and runs metrics, ESLint-style selector rules, a NestJS route table, a module graph and a structural diff for the agent team",
+  "type": "module",
+  "bin": {
+    "astqa": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "eval": "node scripts/evaluate-rules.ts",
+    "validate": "node scripts/validate-complexity.ts"
+  },
+  "dependencies": {
+    "@typescript-eslint/typescript-estree": "8.69.0",
+    "@typescript-eslint/visitor-keys": "8.69.0",
+    "esquery": "1.7.0",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3"
+  }
+}

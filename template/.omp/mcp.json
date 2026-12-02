@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp@4.7.1"
+      ]
+    },
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.13.0",
+        "--isolated"
+      ]
+    },
+    "treeqa": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "scripts/treeqa.sh",
+        "mcp"
+      ]
+    }
+  }
+}

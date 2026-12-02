@@ -1,0 +1,2 @@
+# <path prefix> | <reason shown to the agent>; one per line
+# apps/api/drizzle/ | migrations are generated: change the schema and run the generator

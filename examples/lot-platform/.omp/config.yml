@@ -1,0 +1,5 @@
+# oh-my-pi reads only .omp/ here. The Claude Code layer (.claude/, CLAUDE.md, .mcp.json)
+# is generated from .omp by `pnpm ai:claude`; disabling the claude source keeps omp from
+# loading the same skills, commands and MCP servers twice.
+disabledProviders:
+  - claude

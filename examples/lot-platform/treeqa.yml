@@ -1,0 +1,6 @@
+include: '^(apps|packages)/[^/]+/(src|test)/'
+routes:
+  default_auth:
+    nest: authenticated
+aliases:
+  '@app/contracts': packages/shared/src/index.ts
